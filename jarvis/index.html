@@ -28,9 +28,9 @@ img{max-width:100%}
   --accent:#FFC21A; --on-accent:#14161B; --link:#1D4ED8; --ok:#167A4C; --ok-bg:#E3F4EA;
   --code-bg:#16181D; --code-fg:#E9ECF1; --code-muted:#9AA3B2; --code-line:#2C313A;
   --warn-bg:#FFF5D4; --tape-dark:#14161B;
-  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
-  --f-body:"Golos Text","Segoe UI",Roboto,system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+  --f-display:"Unbounded","Unbounded FB","Unbounded FB2","Unbounded FB3","Arial Black",system-ui,sans-serif;
+  --f-body:"Golos Text","Golos FB","Golos FB2","Golos FB3","Segoe UI",Roboto,system-ui,sans-serif;
+  --f-mono:"JetBrains Mono","JBM FB",ui-monospace,Consolas,"Courier New",monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#101216; --surface:#191C22; --ink:#ECEEF2; --muted:#9AA2AF; --line:#2B3039;
@@ -42,6 +42,21 @@ img{max-width:100%}
   --accent:#FFC21A; --on-accent:#14161B; --link:#93B4FF; --ok:#4CC98C; --ok-bg:#15291F;
   --code-bg:#0A0B0E; --code-fg:#E9ECF1; --code-muted:#8E97A6; --code-line:#252A32;
   --warn-bg:#2A2410; --tape-dark:#0A0B0E; color-scheme:dark}
+
+/* Запасные шрифты подогнаны по ширине под веб-шрифты (size-adjust замерен на русском тексте),
+   чтобы строки не переносились заново и страница не прыгала, когда веб-шрифт догрузится.
+   FB — Windows и macOS, FB2 — Android, FB3 — iOS. Нет такого шрифта в системе — берётся следующий. */
+@font-face{font-family:"Unbounded FB";src:local("Arial Black");font-weight:600 700;size-adjust:113.5%}
+@font-face{font-family:"Unbounded FB2";src:local("Roboto Bold"),local("Roboto-Bold");font-weight:600 700;size-adjust:136%}
+@font-face{font-family:"Unbounded FB3";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:600 700;size-adjust:129%}
+@font-face{font-family:"Golos FB";src:local("Segoe UI");font-weight:400;size-adjust:106.9%}
+@font-face{font-family:"Golos FB";src:local("Segoe UI Semibold");font-weight:500 700;size-adjust:104.8%}
+@font-face{font-family:"Golos FB2";src:local("Roboto"),local("Roboto-Regular");font-weight:400;size-adjust:104.6%}
+@font-face{font-family:"Golos FB2";src:local("Roboto Medium"),local("Roboto-Medium");font-weight:500 700;size-adjust:104.7%}
+@font-face{font-family:"Golos FB3";src:local("Arial"),local("ArialMT");font-weight:400;size-adjust:105.7%}
+@font-face{font-family:"Golos FB3";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:500 700;size-adjust:100%}
+@font-face{font-family:"JBM FB";src:local("Consolas");font-weight:500;size-adjust:109.1%}
+@font-face{font-family:"JBM FB";src:local("Consolas Bold");font-weight:700;size-adjust:109.1%}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);-webkit-text-size-adjust:100%}
@@ -100,6 +115,8 @@ kbd{font-family:var(--f-mono);font-size:.85em;border:1px solid var(--line);borde
 .code pre{margin:0;padding:12px 14px 14px;overflow-x:auto;color:var(--code-fg);font:500 13.5px/1.6 var(--f-mono);tab-size:2}
 .code.prompt pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.6 var(--f-body)}
 .code.link pre{white-space:pre-wrap;overflow-wrap:anywhere}
+/* Без этого <code> берёт моноширинный шрифт браузера, а не шрифт своего блока. */
+.code pre code{font:inherit}
 
 .tab{display:grid;gap:12px;min-width:0}
 .tab ol{margin:0;padding-left:1.25em;display:grid;gap:6px}
@@ -107,6 +124,11 @@ kbd{font-family:var(--f-mono);font-size:.85em;border:1px solid var(--line);borde
 .os{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;padding:3px;gap:3px;justify-self:start}
 .os button{appearance:none;font:600 13px/1 var(--f-body);border:0;border-radius:7px;padding:8px 12px;background:transparent;color:var(--muted);cursor:pointer}
 .os button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* Зона нажатия под палец не меньше 44 px: вид кнопок тот же, нажимается и поле вокруг. */
+.btn,.copy,.done,.os button,summary,.brand{position:relative}
+.btn::after,.copy::after,.done::after,.os button::after,.brand::after{content:"";position:absolute;inset:-10px 0}
+summary::before{content:"";position:absolute;inset:-12px 0}
 
 .warn{background:var(--warn-bg);border-radius:12px;overflow:hidden;display:grid}
 .warn::before{content:"";height:6px;background:repeating-linear-gradient(-45deg,var(--accent) 0 9px,var(--tape-dark) 9px 18px)}
