@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Скилл: агент управляет компьютером — AI ЦЕХ</title>
+<meta name="description" content="Agent Desktop и готовый скилл: Claude Code или Codex сам открывает программы, нажимает кнопки и заполняет поля. Ставит агент по промпту. Windows, macOS, Linux.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI ЦЕХ">
+<meta property="og:title" content="Скилл: агент управляет компьютером — AI ЦЕХ">
+<meta property="og:description" content="Agent Desktop и готовый скилл: Claude Code или Codex сам открывает программы, нажимает кнопки и заполняет поля. Ставит агент по промпту. Windows, macOS, Linux.">
+<meta property="og:url" content="https://ai-tseh.github.io/skill/">
+<meta name="theme-color" content="#14161B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23FFC21A'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='14' text-anchor='middle' fill='%2314161B'%3EAI%3C/text%3E%3C/svg%3E">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;700&display=swap">
+<style>
+/* Layout: одна колонка до 680px. Гайд оформлен как наряд в цеху: сигнальная лента, бирки шагов, паспорт работы. */
+:root{
+  --bg:#ECEEF1; --surface:#FFFFFF; --ink:#14161B; --muted:#596170; --line:#D3D8DF;
+  --accent:#FFC21A; --on-accent:#14161B; --link:#1D4ED8; --ok:#167A4C; --ok-bg:#E3F4EA;
+  --code-bg:#16181D; --code-fg:#E9ECF1; --code-muted:#9AA3B2; --code-line:#2C313A;
+  --warn-bg:#FFF5D4; --tape-dark:#14161B;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --f-body:"Golos Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101216; --surface:#191C22; --ink:#ECEEF2; --muted:#9AA2AF; --line:#2B3039;
+  --accent:#FFC21A; --on-accent:#14161B; --link:#93B4FF; --ok:#4CC98C; --ok-bg:#15291F;
+  --code-bg:#0A0B0E; --code-fg:#E9ECF1; --code-muted:#8E97A6; --code-line:#252A32;
+  --warn-bg:#2A2410; --tape-dark:#0A0B0E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101216; --surface:#191C22; --ink:#ECEEF2; --muted:#9AA2AF; --line:#2B3039;
+  --accent:#FFC21A; --on-accent:#14161B; --link:#93B4FF; --ok:#4CC98C; --ok-bg:#15291F;
+  --code-bg:#0A0B0E; --code-fg:#E9ECF1; --code-muted:#8E97A6; --code-line:#252A32;
+  --warn-bg:#2A2410; --tape-dark:#0A0B0E; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tape{height:10px;background:repeating-linear-gradient(-45deg,var(--accent) 0 12px,var(--tape-dark) 12px 24px)}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--ink);text-decoration:none}
+.label{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+.hero{display:grid;gap:14px;padding-block:18px 8px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(30px,8.4vw,48px);line-height:1.06;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1 mark{background:linear-gradient(transparent 60%,var(--accent) 60%);color:inherit;padding:0 .04em}
+.lead{font-size:18px;line-height:1.55;margin:0;max-width:60ch}
+.passport{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 0;border-top:2px solid var(--ink)}
+.passport div{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);min-width:0}
+.passport div:nth-child(odd){padding-right:14px}
+.passport dt{font-family:var(--f-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.passport dd{margin:2px 0 0;font-weight:600;font-size:15px;line-height:1.35}
+
+.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;margin-top:10px;border-bottom:1px solid var(--line)}
+.progress-row{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s ease}
+.progress b{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.flow{display:grid;gap:18px;padding-block:18px 8px}
+.note{display:grid;gap:10px;border:1.5px dashed var(--line);border-radius:14px;padding:14px 16px}
+.note p{margin:0}
+.btn{appearance:none;font:600 14px/1 var(--f-body);border-radius:10px;padding:11px 14px;cursor:pointer;border:1.5px solid var(--ink);background:transparent;color:var(--ink);justify-self:start;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 18px;display:grid;gap:14px;min-width:0}
+.step.is-done{border-color:var(--ok)}
+.step-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stamp{font-family:var(--f-mono);font-weight:700;font-size:12px;letter-spacing:.14em;background:var(--accent);color:var(--on-accent);padding:5px 9px;border-radius:5px;text-transform:uppercase}
+.step.is-done .stamp{background:var(--ok);color:var(--surface)}
+h2{font-family:var(--f-display);font-weight:600;font-size:clamp(20px,5.4vw,24px);line-height:1.2;margin:0;text-wrap:balance}
+h3{font-size:16px;margin:4px 0 0;font-weight:600}
+.step p,.step ol,.step ul{margin:0}
+.step ol,.step ul{padding-left:1.25em;display:grid;gap:6px}
+.done{appearance:none;font:600 13px/1 var(--f-body);border-radius:99px;padding:8px 12px;border:1.5px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.done[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.muted{color:var(--muted);font-size:14.5px}
+kbd{font-family:var(--f-mono);font-size:.85em;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--bg)}
+.inline{font-family:var(--f-mono);font-size:.88em;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+
+.code{background:var(--code-bg);border-radius:12px;overflow:hidden;min-width:0}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--code-line)}
+.code-head span{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--code-muted)}
+.copy{appearance:none;font:600 13px/1 var(--f-body);color:var(--code-fg);background:transparent;border:1.5px solid var(--code-muted);border-radius:8px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.copy.ok{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.code pre{margin:0;padding:12px 14px 14px;overflow-x:auto;color:var(--code-fg);font:500 13.5px/1.6 var(--f-mono);tab-size:2}
+.code.prompt pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.6 var(--f-body)}
+.code.link pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.tab{display:grid;gap:12px;min-width:0}
+.tab ol{margin:0;padding-left:1.25em;display:grid;gap:6px}
+.tab p{margin:0}
+.os{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;padding:3px;gap:3px;justify-self:start}
+.os button{appearance:none;font:600 13px/1 var(--f-body);border:0;border-radius:7px;padding:8px 12px;background:transparent;color:var(--muted);cursor:pointer}
+.os button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+.warn{background:var(--warn-bg);border-radius:12px;overflow:hidden;display:grid}
+.warn::before{content:"";height:6px;background:repeating-linear-gradient(-45deg,var(--accent) 0 9px,var(--tape-dark) 9px 18px)}
+.warn div{padding:12px 14px 14px;display:grid;gap:6px}
+.warn strong{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.warn p{margin:0;font-size:15px}
+
+.why{display:grid;gap:10px}
+.why ul{margin:0;padding-left:1.25em;display:grid;gap:6px}
+
+.plain{display:grid;gap:12px;padding-block:8px}
+.plain h2{font-size:clamp(20px,5.4vw,24px)}
+.plain ul{margin:0;padding-left:1.25em;display:grid;gap:8px}
+details{border-top:1px solid var(--line);padding-block:12px}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--f-mono);font-weight:700}
+details[open] summary::after{content:"−"}
+details p{margin:8px 0 0}
+
+.cta{background:var(--ink);color:var(--bg);border-radius:18px;padding:24px 20px;display:grid;gap:12px;margin-block:22px 10px}
+.cta h2{color:var(--bg)}
+.cta p{margin:0;opacity:.85}
+footer{padding-block:12px 32px;color:var(--muted);font-size:13px}
+footer p{margin:0 0 4px}
+
+@media (max-width:380px){.passport{grid-template-columns:1fr}.passport div:nth-child(odd){padding-right:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+/* Только для этой страницы: блок с текстом скилла внутри раскрывающегося списка. */
+details .code{margin-top:10px}
+details .code + p{margin-top:10px}
+</style>
+
+</head>
+<body>
+<div class="tape" aria-hidden="true"></div>
+<header class="wrap top">
+  <a class="brand" href="https://www.instagram.com/ai.tseh/" target="_blank" rel="noopener">AI ЦЕХ</a>
+  <span class="label">Гайд · Скилл</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="label">Agent Desktop + готовый скилл</p>
+    <h1>Агент управляет <mark>компьютером</mark></h1>
+    <p class="lead">Ставишь Agent Desktop и скилл — и твой ИИ-агент сам открывает программы, нажимает кнопки и заполняет поля. Он не гадает по скриншотам: получает от системы список кнопок с названиями и жмёт нужную. Твой курсор при этом остаётся на месте.</p>
+    <dl class="passport">
+      <div><dt>Время</dt><dd>около 10 минут</dd></div>
+      <div><dt>Цена</dt><dd>бесплатно, открытый код</dd></div>
+      <div><dt>Компьютер</dt><dd>Windows, macOS или Linux</dd></div>
+      <div><dt>Агент</dt><dd>Claude Code или Codex</dd></div>
+    </dl>
+  </section>
+
+  <div class="progress" aria-live="polite">
+    <div class="progress-row">
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <b id="count">0 из 4</b>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="note">
+      <p><b>Делай с компьютера.</b> Всё ставится на компьютер, и промпты удобнее вставлять там. Скинь ссылку себе в Telegram или на почту и открой её на компьютере.</p>
+      <button class="btn" type="button" data-copy data-copy-text="https://ai-tseh.github.io/skill/">Скопировать ссылку на гайд</button>
+    </div>
+
+    <section class="why">
+      <h2>Что за проект</h2>
+      <p>Agent Desktop — открытый проект Vercel Labs: <a href="https://github.com/vercel-labs/agent-desktop" target="_blank" rel="noopener">github.com/vercel-labs/agent-desktop</a>. Обычный computer use делает скриншот и угадывает, куда кликнуть. Agent Desktop спрашивает у системы, какие в окне есть кнопки, поля и меню, и действует по их названиям.</p>
+      <ul>
+        <li>лицензия Apache-2.0: бесплатно, можно менять под себя;</li>
+        <li>больше 28 000 звёзд на GitHub, свежая версия 1.4.1 вышла 9 декабря 2026;</li>
+        <li>своей модели внутри нет: работает с Claude Code, Codex и любым агентом, у которого есть терминал;</li>
+        <li>57 рабочих команд: кнопки, поля, меню, окна, буфер обмена, уведомления;</li>
+        <li>курсор и активное окно не трогает, поэтому несколько агентов могут работать одновременно.</li>
+      </ul>
+    </section>
+
+    <!-- ШАГ 1 -->
+    <article class="step" id="s1">
+      <div class="step-head">
+        <span class="stamp">Шаг 1</span>
+        <button class="done" type="button" data-step="s1" aria-pressed="false">Отметить</button>
+      </div>
+      <h2>Открой Claude Code или Codex</h2>
+      <p>Инструмент и скилл ставит сам ИИ-агент на твоём компьютере. Выбери агента, которым пользуешься:</p>
+      <div class="os" role="group" aria-label="Агент">
+        <button type="button" data-tab-btn="agent:claude" aria-pressed="true">Claude</button>
+        <button type="button" data-tab-btn="agent:codex" aria-pressed="false">Codex</button>
+      </div>
+      <div class="tab" data-tab="agent:claude">
+        <ol>
+          <li>Открой приложение Claude. Если его нет — скачай для Windows или macOS с <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a> и войди.</li>
+          <li>Перейди на вкладку <b>Code</b> и выбери папку «Документы».</li>
+        </ol>
+        <p class="muted">Режим Code есть в платной подписке Claude. Привык к терминалу — открой папку и набери <span class="inline">claude</span>, это то же самое.</p>
+      </div>
+      <div class="tab" data-tab="agent:codex" hidden>
+        <ol>
+          <li>Открой приложение Codex или терминал. Если Codex нет — поставь по <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">официальной инструкции</a> и войди через аккаунт ChatGPT.</li>
+          <li>Выбери папку «Документы». В терминале — так:</li>
+        </ol>
+        <div class="code">
+          <div class="code-head"><span>Терминал · Windows и macOS</span><button class="copy" type="button" data-copy>Скопировать</button></div>
+          <pre><code>cd ~/Documents
+codex</code></pre>
+        </div>
+        <p class="muted">Лимиты Codex зависят от твоего тарифа ChatGPT.</p>
+      </div>
+      <p>Промпты одинаковые для всех систем: агент сам определит, что у тебя стоит. Когда он спрашивает разрешение на действие, читай, что он собирается сделать, и разрешай.</p>
+    </article>
+
+    <!-- ШАГ 2 -->
+    <article class="step" id="s2">
+      <div class="step-head">
+        <span class="stamp">Шаг 2</span>
+        <button class="done" type="button" data-step="s2" aria-pressed="false">Отметить</button>
+      </div>
+      <h2>Вставь промпт — агент поставит инструмент и скилл</h2>
+      <p>Агент установит Agent Desktop официальным способом, проверит, что тот отвечает, и положит скилл туда, где сам его найдёт.</p>
+      <div class="code prompt">
+        <div class="code-head"><span>Промпт · Установка</span><button class="copy" type="button" data-copy>Скопировать</button></div>
+        <pre><code>Установи мне Agent Desktop — инструмент, с которым ты сможешь управлять программами на моём компьютере, — и скилл к нему. Проект: https://github.com/vercel-labs/agent-desktop
+
+1. Определи мою систему. Проверь, что стоит Node.js 18 или новее: node --version. Если его нет — скажи, как поставить с https://nodejs.org, и подожди меня.
+2. Установи официальным способом из README: npm install -g agent-desktop. Проверь, что он отвечает: agent-desktop version и agent-desktop status.
+3. Если у меня macOS — объясни, зачем нужно разрешение «Универсальный доступ» для приложения, из которого ты работаешь, и после моего «да» открой подсказку: agent-desktop permissions --guide. На Windows разрешений не нужно.
+4. Поставь скилл. Скачай файл https://ai-tseh.github.io/skill/SKILL.md, коротко перескажи мне, что в нём написано, и после моего «да» сохрани его:
+   - если ты Claude Code — в папку скиллов пользователя: ~/.claude/skills/agent-desktop/SKILL.md;
+   - если ты Codex — допиши в ~/.codex/AGENTS.md правило из README проекта: «Use `agent-desktop` to see and operate desktop apps. Before the first use, run `agent-desktop skills get desktop` and `agent-desktop skills get platform`, and follow them.»
+5. Скажи, нужно ли мне начать новую сессию, чтобы скилл заработал.
+
+Ставь только официальный npm-пакет agent-desktop. Перед каждым шагом коротко пиши, что делаешь.</code></pre>
+      </div>
+      <div>
+        <details>
+          <summary>Что написано в скилле</summary>
+          <p>Скилл — это текстовый файл с правилами для агента: когда брать Agent Desktop, в каком порядке действовать и чего не делать без твоего «да». Прочитай его до установки.</p>
+          <div class="code prompt">
+            <div class="code-head"><span>Файл · SKILL.md</span><button class="copy" type="button" data-copy>Скопировать</button></div>
+            <pre><code>---
+name: agent-desktop
+description: Управление программами на компьютере пользователя через agent-desktop — открытый инструмент Vercel Labs. Используй, когда просят сделать что-то в программе на компьютере — «открой», «нажми», «заполни», «посмотри, что в окне», «сделай это в приложении» — и у задачи нет API или готового коннектора. Работает на Windows, macOS и Linux.
+---
+
+# Agent Desktop: управление программами на компьютере
+
+`agent-desktop` читает окно программы как список кнопок, полей и меню с названиями (дерево доступности системы) и действует по ним. Скриншоты не нужны, курсор пользователя не двигается. Проект: https://github.com/vercel-labs/agent-desktop
+
+## Перед первой командой в сессии
+
+1. Проверь, что инструмент стоит: `agent-desktop version`. Если команда не найдена, предложи установить (`npm install -g agent-desktop`, нужен Node.js 18+) и ставь только после согласия пользователя.
+2. Проверь доступ: `agent-desktop status`. На macOS нужно разрешение «Универсальный доступ»; подсказку `agent-desktop permissions --guide` открывай только после согласия пользователя. На Windows разрешений не нужно.
+3. Прочитай инструкции, встроенные в установленную версию, и следуй им:
+   - `agent-desktop skills get desktop` — порядок работы, ссылки на элементы, проверка и повторы;
+   - `agent-desktop skills get platform` — что отличается на этой системе.
+
+Встроенные инструкции всегда совпадают с версией программы. Если они расходятся с этим файлом, верь им.
+
+## Порядок работы
+
+1. Открой программу, если она не запущена: `agent-desktop launch &lt;программа&gt;`. Имя для `--app` бери из ответа `launch` или из `agent-desktop list-apps`: на Windows это имя процесса, например `CalculatorApp.exe`, а не название окна.
+2. Посмотри: `agent-desktop snapshot -i --compact --app "&lt;программа&gt;"` — элементы окна, у каждого ссылка вида `@s8f3k2p9:e12`. Нужна одна известная кнопка — быстрее `agent-desktop find --app "&lt;программа&gt;" --role button --name "&lt;название&gt;"`.
+3. Сделай одно действие по ссылке из последнего снимка: `click`, `set-value`, `type`, `select`, `check`.
+4. Проверь результат новым снимком или командой `wait` с условием, а не паузой. Не считай дело сделанным, пока не прочитал результат в окне.
+5. Окно изменилось — сними его заново. У каждого снимка свои ссылки, старые после изменений не действуют.
+6. Закончил — закрой то, что открывал сам: `agent-desktop close-app "&lt;программа&gt;"`. Программы, которые были открыты до тебя, не закрывай.
+
+Каждая команда отвечает одним JSON. Снимок большого окна длинный: сохраняй ответ в файл и выбирай из него нужные элементы, а не читай целиком. Ответ `ok: true` с пометкой `delivered_unverified` — не ошибка: действие отправлено, но результат программа не подтвердила, поэтому проверка из пункта 4 обязательна.
+
+В PowerShell бери ссылку в одинарные кавычки: `'@s8f3k2p9:e12'`.
+
+## Правила безопасности
+
+- Работай в обычном режиме, без `--headed`. Этот флаг даёт настоящий ввод мышью и клавиатурой и забирает фокус у пользователя; добавляй его только по прямой просьбе. Если команда вернула `POLICY_DENIED`, остановись и скажи, какой шаг требует видимого режима.
+- `close-app --force` стирает несохранённую работу. Только с согласия пользователя.
+- Повторяй упавшую команду, только когда в ответе `error.disposition.retry` равно `safe`. Иначе сначала посмотри, что на экране.
+- Перед тем как отправить сообщение, удалить, оплатить или изменить настройки, покажи пользователю, что собираешься сделать, и дождись «да».
+- Не вводи пароли, коды и данные карт. Попроси пользователя ввести их самому.
+- Снимки окон, буфер обмена и скриншоты содержат личные данные. Не выкладывай их и не отправляй наружу.
+- Программу, запущенную от имени администратора, можно прочитать, но не управлять ею из обычного терминала. Скажи об этом пользователю, а не обходи.
+
+## Если что-то не так
+
+- `STALE_REF`, `AMBIGUOUS_TARGET` — окно изменилось или элементов несколько: сделай новый снимок, при нескольких окнах укажи `--window-id` из `agent-desktop list-windows`.
+- В браузерах и программах на Electron (Chrome, Slack, VS Code) первый снимок бывает почти пустым: повтори с `--timeout-ms 30000`.
+- Остальное — в `agent-desktop skills get platform` и `agent-desktop &lt;команда&gt; --help`.</code></pre>
+          </div>
+          <p>Тот же текст файлом: <a href="https://ai-tseh.github.io/skill/SKILL.md" target="_blank" rel="noopener">ai-tseh.github.io/skill/SKILL.md</a>. Для Claude Code его можно положить и руками: создай папку <span class="inline">agent-desktop</span> в <span class="inline">~/.claude/skills</span> и сохрани в неё файл под именем <span class="inline">SKILL.md</span>.</p>
+        </details>
+      </div>
+      <div class="warn"><div>
+        <strong>Windows может предупредить</strong>
+        <p>Программа пока без цифровой подписи. При установке через npm SmartScreen не срабатывает, но антивирус может отправить файл в карантин, а «Интеллектуальное управление приложениями» (Smart App Control) на свежей Windows 11 — заблокировать запуск. Ставь только официальный пакет <span class="inline">agent-desktop</span>.</p>
+      </div></div>
+    </article>
+
+    <!-- ШАГ 3 -->
+    <article class="step" id="s3">
+      <div class="step-head">
+        <span class="stamp">Шаг 3</span>
+        <button class="done" type="button" data-step="s3" aria-pressed="false">Отметить</button>
+      </div>
+      <h2>Проверь на Калькуляторе</h2>
+      <p>Безопасная проверка: в Калькуляторе нет твоих данных, а результат видно сразу.</p>
+      <div class="code prompt">
+        <div class="code-head"><span>Промпт · Проверка</span><button class="copy" type="button" data-copy>Скопировать</button></div>
+        <pre><code>Проверь Agent Desktop. Открой Калькулятор, посчитай 12 × 12, прочитай результат из окна Калькулятора и закрой его. Действуй только через agent-desktop, без скриншотов. В конце покажи, какие команды ты выполнил.</code></pre>
+      </div>
+      <p>Что ты увидишь: окно Калькулятора откроется само, в нём появится <b>12 × 12</b> и ответ <b>144</b>, потом окно закроется. Курсор всё это время стоит там, где ты его оставил.</p>
+      <p class="muted">На Windows 11 я прогнал эту проверку сам: агент нашёл в окне 39 кнопок и полей с названиями, нажал шесть кнопок, прочитал 144 и закрыл программу.</p>
+    </article>
+
+    <!-- ШАГ 4 -->
+    <article class="step" id="s4">
+      <div class="step-head">
+        <span class="stamp">Шаг 4</span>
+        <button class="done" type="button" data-step="s4" aria-pressed="false">Отметить</button>
+      </div>
+      <h2>Давай агенту задачи в программах</h2>
+      <p>Скилл включается сам, когда ты просишь что-то сделать в программе на компьютере. Удобная заготовка:</p>
+      <div class="code prompt">
+        <div class="code-head"><span>Промпт · Заготовка задачи</span><button class="copy" type="button" data-copy>Скопировать</button></div>
+        <pre><code>Сделай в программе [название]: [что нужно сделать].
+Сначала посмотри, что есть в окне, и покажи мне план по шагам. После каждого шага проверяй результат. Перед тем как что-то отправить, удалить или оплатить — остановись и спроси меня.</code></pre>
+      </div>
+      <p>Лучше всего подходит рутина в программах, у которых нет ни API, ни готовой интеграции: перенести данные из одного окна в другое, пройти одинаковые формы, поменять настройки в десяти местах.</p>
+      <div class="warn"><div>
+        <strong>Агент видит всё, что в окне</strong>
+        <p>Текст из окна уходит в чат с ИИ. Не поручай ему окна с паролями, банком и чужой перепиской, а пароли и коды вводи сам.</p>
+      </div></div>
+    </article>
+
+    <section class="plain">
+      <h2>Честно о главном</h2>
+      <ul>
+        <li><b>Не всё делается незаметно.</b> Правый клик, перетаскивание и горячие клавиши в окне, которое не на переднем плане, требуют настоящего ввода мышью и клавиатурой. Агент остановится и спросит тебя.</li>
+        <li><b>Программы «от имени администратора»</b> агент читает, но управлять ими из обычного терминала не может.</li>
+        <li><b>Браузеры и программы вроде Slack и VS Code</b> при первом обращении отдают окно не сразу: агент ждёт до 30 секунд.</li>
+        <li><b>Проект молодой.</b> Это разработка Vercel Labs, обновления выходят часто, команды могут меняться. Поэтому скилл каждый раз берёт инструкции из установленной версии.</li>
+        <li><b>Проверено на Windows 11.</b> Для macOS и Linux гайд сверен с документацией проекта, сам я их не запускал.</li>
+      </ul>
+    </section>
+
+    <section class="plain">
+      <h2>Если что-то не работает</h2>
+      <div>
+        <details>
+          <summary>Любая ошибка</summary>
+          <p>Напиши в тот же чат с агентом, что видишь на экране, или вставь скриншот. Он сам разберётся.</p>
+        </details>
+        <details>
+          <summary>Агент не находит команду agent-desktop</summary>
+          <p>Начни новую сессию агента или открой терминал заново: после установки путь к программе подхватывается не сразу. Не помогло — попроси агента проверить, куда npm ставит глобальные пакеты.</p>
+        </details>
+        <details>
+          <summary>На macOS агент не видит окна программ</summary>
+          <p>Открой «Системные настройки» → «Конфиденциальность и безопасность» → «Универсальный доступ» и включи доступ приложению, из которого работает агент: Claude или терминалу. Потом перезапусти его.</p>
+        </details>
+        <details>
+          <summary>Как всё удалить</summary>
+          <p>Скажи агенту: «Удали Agent Desktop. Сначала посмотри в agent-desktop status, где лежит его папка с данными (state_root), потом выполни npm uninstall -g agent-desktop, убери эту папку и скилл agent-desktop». В папке с данными лежат сохранённые снимки окон.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta">
+      <span class="label" style="color:inherit;opacity:.7">AI ЦЕХ</span>
+      <h2>Агент уже кликает сам? Дальше — больше</h2>
+      <p>Разбираю нейросети и Claude на практике: что реально работает, с готовыми промптами и гайдами вроде этого. Подпишись, чтобы не пропустить следующий.</p>
+      <a class="btn solid" href="https://www.instagram.com/ai.tseh/" target="_blank" rel="noopener">Подписаться на @ai.tseh</a>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>Проект: <a href="https://github.com/vercel-labs/agent-desktop" target="_blank" rel="noopener">github.com/vercel-labs/agent-desktop</a>, лицензия Apache-2.0.</p>
+  <p>Гайд сверен с README и документацией проекта (версия 1.4.1) и проверен на Windows 11 11 декабря 2026.</p>
+</footer>
+
+<script>
+(function(){
+  var KEY = 'aitseh-guide-skill';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  state.done = state.done || {}; state.tabs = state.tabs || {};
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // Копирование
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-copy]');
+    if (!b) return;
+    var text = b.getAttribute('data-copy-text');
+    var codeEl = null;
+    if (!text) { var box = b.closest('.code'); codeEl = box && box.querySelector('code'); text = codeEl ? codeEl.textContent : ''; }
+    if (!b.dataset.label) b.dataset.label = b.textContent;
+    function flash(msg){
+      b.textContent = msg; b.classList.add('ok');
+      clearTimeout(b._t); b._t = setTimeout(function(){ b.textContent = b.dataset.label; b.classList.remove('ok'); }, 1800);
+    }
+    function legacyCopy(){
+      // Встроенные браузеры (Instagram, Telegram) часто не дают Clipboard API — копируем через скрытое поле.
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    function fallback(){
+      if (legacyCopy()) { flash('Скопировано'); return; }
+      if (codeEl) { var r = document.createRange(); r.selectNodeContents(codeEl); var s = getSelection(); s.removeAllRanges(); s.addRange(r); flash('Выделено — скопируй'); }
+      else { flash(text); }
+    }
+    try { navigator.clipboard.writeText(text).then(function(){ flash('Скопировано'); }, fallback); } catch (err) { fallback(); }
+  });
+
+  // Переключатели (агент)
+  function setTab(group, value){
+    document.querySelectorAll('[data-tab^="' + group + ':"]').forEach(function(el){ el.hidden = el.getAttribute('data-tab') !== group + ':' + value; });
+    document.querySelectorAll('[data-tab-btn^="' + group + ':"]').forEach(function(btn){ btn.setAttribute('aria-pressed', String(btn.getAttribute('data-tab-btn') === group + ':' + value)); });
+  }
+  document.querySelectorAll('[data-tab-btn]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var p = btn.getAttribute('data-tab-btn').split(':');
+      state.tabs[p[0]] = p[1]; save(); setTab(p[0], p[1]);
+    });
+  });
+  Object.keys(state.tabs).forEach(function(g){ setTab(g, state.tabs[g]); });
+
+  // Отметки шагов
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-step]'));
+  function render(){
+    var n = 0;
+    buttons.forEach(function(btn){
+      var id = btn.getAttribute('data-step'), on = !!state.done[id];
+      if (on) n++;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? 'Сделано ✓' : 'Отметить';
+      var card = document.getElementById(id); if (card) card.classList.toggle('is-done', on);
+    });
+    document.getElementById('count').textContent = n + ' из ' + buttons.length;
+    document.getElementById('bar').style.width = (buttons.length ? n / buttons.length * 100 : 0) + '%';
+  }
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){ var id = btn.getAttribute('data-step'); state.done[id] = !state.done[id]; save(); render(); });
+  });
+  render();
+})();
+</script>
+
+</body>
+</html>
